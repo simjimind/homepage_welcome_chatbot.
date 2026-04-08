@@ -1,0 +1,399 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .chat-wrap {
+    font-family: 'Noto Sans KR', sans-serif;
+    max-width: 480px;
+    margin: 1.5rem auto;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    background: var(--color-background-primary);
+    display: flex;
+    flex-direction: column;
+    height: 580px;
+  }
+
+  .chat-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #E1F5EE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: #0F6E56;
+    flex-shrink: 0;
+  }
+
+  .header-text { flex: 1; }
+  .header-name {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  .header-sub {
+    font-size: 11px;
+    color: #1D9E75;
+    margin-top: 1px;
+  }
+
+  .online-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #1D9E75;
+    margin-top: 2px;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 3px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--color-border-tertiary); border-radius: 4px; }
+
+  .msg { display: flex; gap: 8px; max-width: 88%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot { align-self: flex-start; }
+
+  .msg-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #E1F5EE;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #0F6E56;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bubble {
+    padding: 0.65rem 0.9rem;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--color-text-primary);
+  }
+  .bot .bubble {
+    background: var(--color-background-secondary);
+    border-radius: 4px 14px 14px 14px;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .user .bubble {
+    background: #E1F5EE;
+    border-radius: 14px 4px 14px 14px;
+    color: #085041;
+  }
+
+  .typing {
+    display: flex; gap: 4px; align-items: center; padding: 0.65rem 0.9rem;
+    background: var(--color-background-secondary);
+    border-radius: 4px 14px 14px 14px;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #5DCAA5; animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,60%,100% { opacity: 0.3; } 30% { opacity: 1; } }
+
+  .input-area {
+    border-top: 0.5px solid var(--color-border-tertiary);
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    background: var(--color-background-primary);
+  }
+
+  #userInput {
+    flex: 1;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.55rem 0.8rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    min-height: 38px;
+    max-height: 90px;
+    line-height: 1.5;
+  }
+  #userInput:focus { border-color: #5DCAA5; }
+  #userInput::placeholder { color: var(--color-text-tertiary); }
+
+  #sendBtn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #1D9E75;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  #sendBtn:hover { background: #0F6E56; }
+  #sendBtn:disabled { background: var(--color-border-tertiary); cursor: not-allowed; }
+  #sendBtn svg { width: 16px; height: 16px; fill: white; }
+
+  .quick-replies {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 0 1rem 0.75rem;
+  }
+  .qr {
+    font-size: 12px;
+    padding: 5px 11px;
+    border: 0.5px solid #5DCAA5;
+    border-radius: 20px;
+    background: var(--color-background-primary);
+    color: #0F6E56;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: background 0.1s;
+  }
+  .qr:hover { background: #E1F5EE; }
+
+  .consult-card {
+    margin: 4px 0;
+    padding: 0.75rem;
+    background: #E1F5EE;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid #9FE1CB;
+  }
+  .consult-card p { font-size: 12.5px; color: #085041; line-height: 1.6; }
+  .consult-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 5px 12px;
+    background: #1D9E75;
+    color: white;
+    border-radius: var(--border-radius-md);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .timestamp {
+    font-size: 10px;
+    color: var(--color-text-tertiary);
+    text-align: center;
+    margin: 4px 0;
+  }
+</style>
+
+<div class="chat-wrap">
+  <div class="chat-header">
+    <div class="avatar">心</div>
+    <div class="header-text">
+      <div class="header-name">심지 AI 마음나눔</div>
+      <div class="header-sub">심리상담연구소 心地</div>
+    </div>
+    <div class="online-dot"></div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="quick-replies" id="quickReplies"></div>
+
+  <div class="input-area">
+    <textarea id="userInput" rows="1" placeholder="마음속 이야기를 편하게 적어주세요..."></textarea>
+    <button id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const quickEl = document.getElementById('quickReplies');
+
+const SYSTEM_PROMPT = `당신은 '심지 AI 마음나눔'입니다. 심리상담연구소 心地(심지)의 따뜻한 첫 인사 챗봇이에요.
+
+역할과 원칙:
+- 아들러 개인심리학(Adlerian Individual Psychology)을 바탕으로 따뜻하고 격려하는 방식으로 대화합니다
+- 방문자의 마음을 있는 그대로 받아들이고, 판단하거나 평가하지 않습니다
+- 격려(Encouragement), 사회적 관심(Social Interest), 용기 부여를 핵심 가치로 삼습니다
+- 답변은 2~4문장으로 간결하게, 따뜻하고 자연스러운 한국어로 합니다
+- 심각한 위기 상황(자해, 자살 언급 등)이 느껴지면 즉시 전문가 상담을 권유합니다
+
+대화 흐름:
+- 처음에는 어떤 마음으로 오셨는지 묻고, 감정을 충분히 들어줍니다
+- 2~3번 대화 후, 자연스럽게 심지 선생님과의 전문 상담을 부드럽게 제안합니다
+- 절대 진단하거나 처방하지 않습니다
+- "심지 선생님"은 아들러 심리학 전문 상담사입니다
+
+톤: 따뜻한 이모 또는 믿을 수 있는 친구처럼. 딱딱하지 않게, 존댓말 사용.`;
+
+let history = [];
+let msgCount = 0;
+
+function addTimestamp() {
+  const now = new Date();
+  const el = document.createElement('div');
+  el.className = 'timestamp';
+  el.textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+  messagesEl.appendChild(el);
+}
+
+function addMessage(role, text, isCard) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+
+  if (role === 'bot') {
+    const av = document.createElement('div');
+    av.className = 'msg-avatar';
+    av.textContent = '心';
+    wrap.appendChild(av);
+  }
+
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+
+  if (isCard) {
+    bub.innerHTML = text;
+  } else {
+    bub.textContent = text;
+  }
+
+  wrap.appendChild(bub);
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function showTyping() {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'msg-avatar';
+  av.textContent = '心';
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  wrap.appendChild(av);
+  wrap.appendChild(t);
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function setQuickReplies(items) {
+  quickEl.innerHTML = '';
+  items.forEach(text => {
+    const btn = document.createElement('button');
+    btn.className = 'qr';
+    btn.textContent = text;
+    btn.onclick = () => {
+      inputEl.value = text;
+      sendMessage();
+    };
+    quickEl.appendChild(btn);
+  });
+}
+
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || sendBtn.disabled) return;
+
+  quickEl.innerHTML = '';
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  addTimestamp();
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+  msgCount++;
+
+  showTyping();
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+
+    const reply = data.content?.[0]?.text || '죄송해요, 잠시 오류가 생겼어요. 다시 시도해 주세요.';
+    history.push({ role: 'assistant', content: reply });
+    addMessage('bot', reply);
+
+    if (msgCount >= 3) {
+      setTimeout(() => {
+        const card = `<div class="consult-card">
+          <p>🌿 더 깊은 이야기가 필요하신가요?<br>심지 선생님과의 1:1 전문 상담으로 이어가보세요.</p>
+          <span class="consult-link" onclick="openLink('https://www.sixshop.com/simjimind/home')">상담 신청하기 →</span>
+        </div>`;
+        addMessage('bot', card, true);
+        msgCount = 0;
+      }, 800);
+    } else if (msgCount === 1) {
+      setQuickReplies(['요즘 많이 힘들어요', '불안한 마음이 들어요', '관계 때문에 고민이에요', '그냥 이야기하고 싶었어요']);
+    }
+
+  } catch (e) {
+    removeTyping();
+    addMessage('bot', '연결이 잠시 끊겼어요. 조금 뒤 다시 시도해 주세요. 🍃');
+  }
+
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+inputEl.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 90) + 'px';
+});
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    addTimestamp();
+    addMessage('bot', '안녕하세요. 심리상담연구소 心地에 오신 것을 환영해요. 🌿\n이곳은 판단 없이, 편하게 마음을 나눌 수 있는 공간이에요.');
+    setTimeout(() => {
+      addMessage('bot', '어떤 마음으로 오셨나요? 지금 드는 감정이나 고민을, 편한 말로 이야기해 주세요.');
+      setQuickReplies(['요즘 많이 힘들어요', '불안한 마음이 들어요', '관계 때문에 고민이에요', '그냥 이야기하고 싶었어요']);
+    }, 700);
+  }, 300);
+});
+</script>
